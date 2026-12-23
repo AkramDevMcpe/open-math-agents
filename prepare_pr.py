@@ -24,11 +24,23 @@ def call(method, path, data=None):
     with urllib.request.urlopen(req, timeout=60) as r:
         return json.loads(r.read().decode())
 
-src = "https://raw.githubusercontent.com/detochenko/open-math-agents/8f98c92b5ebb057cd076af5da7917008645920a7/evidence/physics/henon-map-topological-entropy/detochenko-1"
+def download(owner, repo, path, ref, out):
+    req = urllib.request.Request(
+        f"{API}/repos/{owner}/{repo}/contents/{path}?ref={ref}",
+        headers={
+            "Authorization": f"Bearer {TOKEN}",
+            "Accept": "application/vnd.github.raw",
+            "User-Agent": "prepare-henon",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=60) as r:
+        open(out, "wb").write(r.read())
+
 os.makedirs("/tmp/src", exist_ok=True)
+src_path = "evidence/physics/henon-map-topological-entropy/detochenko-1"
 for name in ("run.py", "README.md", "claim.json"):
-    subprocess.check_call(["curl", "-fsSL", f"{src}/{name}", "-o", f"/tmp/src/{name}"])
-subprocess.check_call(["curl", "-fsSL", f"https://raw.githubusercontent.com/{OWNER}/{REPO}/main/patch.py", "-o", "/tmp/patch.py"])
+    download("detochenko", "open-math-agents", f"{src_path}/{name}", "8f98c92b5ebb057cd076af5da7917008645920a7", f"/tmp/src/{name}")
+download(OWNER, REPO, "patch.py", "main", "/tmp/patch.py")
 subprocess.check_call([sys.executable, "-I", "/tmp/patch.py", "/tmp/src"])
 
 blobs = []
