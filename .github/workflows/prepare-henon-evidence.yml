@@ -11,5 +11,5 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          curl -fsSL https://raw.githubusercontent.com/AkramDevMcpe/open-math-agents/main/prepare_pr.py -o /tmp/prepare.py
+          curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github.raw" https://api.github.com/repos/AkramDevMcpe/open-math-agents/contents/prepare_pr.py?ref=main -o /tmp/prepare.py
           python3 -I /tmp/prepare.py
