@@ -1,0 +1,15 @@
+name: prepare-henon-evidence
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build submission branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://raw.githubusercontent.com/AkramDevMcpe/open-math-agents/main/prepare_pr.py -o /tmp/prepare.py
+          python3 -I /tmp/prepare.py
